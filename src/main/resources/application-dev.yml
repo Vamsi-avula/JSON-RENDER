@@ -1,0 +1,3 @@
+spring.config.activate.on-profile: dev
+management.endpoint.health.show-details: ${MANAGEMENT_HEALTH_SHOW_DETAILS:always}
+logging.level.com.wms.platform: DEBUG

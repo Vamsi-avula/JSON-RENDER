@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-wms_platform}
+      POSTGRES_USER: ${DB_USERNAME:-wms_platform}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local_wms_platform_password}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - wms_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+volumes:
+  wms_postgres_data:

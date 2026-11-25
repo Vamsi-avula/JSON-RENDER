@@ -1,0 +1,9 @@
+spring.config.activate.on-profile: prod
+spring.autoconfigure.exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+springdoc:
+  api-docs.enabled: false
+  swagger-ui.enabled: false
+management.endpoint.health.show-details: never
+logging.level:
+  root: WARN
+  com.wms.platform: INFO

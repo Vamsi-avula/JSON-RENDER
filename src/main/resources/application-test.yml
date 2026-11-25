@@ -1,0 +1,4 @@
+spring:
+  config.activate.on-profile: test
+  jpa.show-sql: false
+management.endpoint.health.show-details: always

@@ -269,7 +269,7 @@ final class OracleTestRfSessionAdapter implements RfSessionAdapter {
             "Oracle TEST may have received the request. Check the existing session before retrying.");
     }
 
-    private static final class LimitedBody implements HttpResponse.BodySubscriber<byte[]> {
+    static final class LimitedBody implements HttpResponse.BodySubscriber<byte[]> {
         private final HttpResponse.BodySubscriber<byte[]> body = HttpResponse.BodySubscribers.ofByteArray();
         private Flow.Subscription subscription;
         private long received;

@@ -69,7 +69,41 @@ the Inbound menu and LPN page, and close the session. See the
 The [Oracle TEST3 setup](docs/rf-session-oracle-test.md) describes the separate
 Basic-authenticated pilot and the explicit session-replacement confirmation.
 
-## Tests
+## Raw Oracle RF endpoint
+
+In the `dev` profile, set `WMS_RF_RAW_ENABLED=true`,
+`WMS_RF_RAW_APPLICATION_USER` to your application login, and
+`WMS_RF_RAW_USERNAME` / `WMS_RF_RAW_PASSWORD` to your Oracle credentials.
+Optionally set `WMS_RF_RAW_ROUTE_COOKIE` to the value of the
+`X-Oracle-HTMLRF-LBS-Route` cookie from Postman (only the value, not the name).
+Load these environment variables before starting Spring Boot; `.env` is not
+automatically loaded by Maven.
+
+In Postman:
+
+1. Use Basic Auth with your **application** username/password and call
+   `GET http://localhost:8080/api/v1/oracle/rf/csrf`.
+2. Keep the returned session cookie in Postman's cookie jar. Copy the response's
+   `token` into a header named by `headerName` (normally `X-CSRF-TOKEN`).
+3. With the same application Basic Auth, cookie, and CSRF header, call
+   `POST http://localhost:8080/api/v1/oracle/rf/get-next-rwmobile-page`
+   with `Content-Type: application/json` and raw body `{}`.
+
+The backend sends `{}` to the supplied TEST3 Oracle URL, including its double
+slash after `simfoods_test3`, and returns Oracle's JSON without screen mapping.
+It generates `Authorization: Basic base64(username:password)` from the configured
+Oracle credentials, just as Postman does. No separate token-generation call is needed.
+Oracle credentials and the route cookie remain on the server.
+
+This endpoint initializes an Oracle RF page; it does not track it through the
+existing session API or confirm replacement dialogs. Use a separate Oracle
+account when also running the managed RF session workflow. Requests are not
+automatically retried. Oracle authentication failures return 502; timeouts return
+504; other upstream failures or invalid responses return 502 with sanitized
+details. Check Oracle before retrying an uncertain request.
+The endpoint is disabled by default and unavailable in production.
+
+## Running tests
 
 ```bash
 mvn verify

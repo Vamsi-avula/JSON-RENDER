@@ -23,9 +23,10 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    properties = {"wms.rf.mock.enabled=true", "wms.rf.oracle-test.enabled=true"})
 @AutoConfigureMockMvc
-@ActiveProfiles({"test", "prod"})
+@ActiveProfiles({"test", "dev", "prod"})
 class WmsPlatformApplicationIT {
     @Container
     @ServiceConnection
@@ -70,6 +71,8 @@ class WmsPlatformApplicationIT {
     void productionDeniesOtherRoutesAndHasNoGeneratedUser() throws Exception {
         mvc.perform(get("/actuator/info")).andExpect(status().isForbidden());
         mvc.perform(get("/v3/api-docs")).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/rf/csrf")).andExpect(status().isForbidden());
+        assertThat(context.containsBean("rfSessionController")).isFalse();
         assertThat(context.getBeansOfType(UserDetailsService.class)).isEmpty();
     }
 

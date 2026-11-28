@@ -1,10 +1,10 @@
 # WMS Platform
 
-Configuration-driven Oracle WMS mobile backend. This repository currently contains **Milestone 2.1**: the Spring Boot foundation, local PostgreSQL environment, and operational health checks.
+Configuration-driven Oracle WMS mobile backend. This repository contains the Spring Boot foundation and a development pilot for storing the User Directed Putaway LPN-entry screen.
 
 The application is a modular monolith. Business capabilities remain in one deployable service while package boundaries keep capture, transformation, screen configuration, and version management independently testable. See [the architecture document](docs/architecture.md).
 
-Milestone 2.1 intentionally does not implement Oracle response mappings, database entities, or business APIs. Those belong to later reviewed milestones and require the standard JSON schema and sanitized Oracle WMS samples.
+The pilot uses the supplied Flexi schema and the captured LPN-entry response. It stores and retrieves a draft configuration for this one screen.
 
 ## Prerequisites
 
@@ -33,6 +33,41 @@ curl --fail http://localhost:8080/actuator/health/readiness
 ```
 
 A successful response has HTTP 200 and `{"status":"UP"}`. Stop local infrastructure with `docker compose down`. Add `-v` only when you explicitly intend to delete the database volume.
+
+## LPN-entry pilot
+
+Start PostgreSQL and load the development environment as shown above. Then
+point the application at the captured Oracle response file
+`05_open_putaway/response.json` from the supplied archive.
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=dev \
+  -Dspring-boot.run.arguments="--wms.pilot.capture-file=/absolute/path/response.json"
+```
+
+The application logs the saved version ID. With development HTTP Basic
+authentication, retrieve the stored configuration. Replace `1` with the
+logged ID. Curl prompts for the password.
+
+```bash
+curl --fail --user user http://localhost:8080/api/v1/pilot/lpn-entry/versions/1
+```
+
+The response includes `versionId`, `captureId`, `schemaRevision`, and the
+validated `configuration`. See the [pilot database and mapping design](docs/lpn-entry-pilot.md).
+
+The Android Flutter renderer lives in [mobile/](mobile/README.md). It loads
+this configuration and accepts input from a Zebra DataWedge keystroke profile.
+It can also start an RF session and navigate from the root menu through
+**Inbound → User Directed Putaway** to the saved LPN page.
+
+## Mock RF sessions
+
+The opt-in development session API can create a mock RF session, open
+the Inbound menu and LPN page, and close the session. See the
+[session setup and API examples](docs/rf-session-mock.md).
+The [Oracle TEST3 setup](docs/rf-session-oracle-test.md) describes the separate
+Basic-authenticated pilot and the explicit session-replacement confirmation.
 
 ## Tests
 

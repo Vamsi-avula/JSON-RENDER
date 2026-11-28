@@ -1,0 +1,453 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simfoods.com/schemas/flexi-page.schema.json",
+  "title": "Intellinum Flexi Page (inferred draft)",
+  "description": "UNOFFICIAL. Inferred from the USER_DIRECTED_PUTAWAY_LOCN v95 page export. Intellinum does not publish this schema; unknown properties are allowed so valid pages are not rejected. Extend as more page exports are reviewed.",
+  "$ref": "#/$defs/pageNode",
+  "$defs": {
+    "script": {
+      "description": "Flexi script (BeanShell/Java style). Event handlers start with 'script:'.",
+      "type": "string",
+      "pattern": "^script:"
+    },
+    "variableString": {
+      "description": "String that may contain ${VARIABLE} substitutions, e.g. ${LOGFIRE_WEBSERVICE_URL}, ${textLPN}, ${FACILITY}.",
+      "type": "string"
+    },
+    "componentId": {
+      "description": "Component id. Conventions seen: textXxx (inputs), btnXxx (buttons), XXX_WS (web services), divN (containers).",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$"
+    },
+    "yesNoBool": {
+      "description": "Boolean flag. Exports use true/false; some Flexi values use 'Y'/'N'.",
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string",
+          "enum": [
+            "Y",
+            "N",
+            "true",
+            "false"
+          ]
+        }
+      ]
+    },
+    "commonEvents": {
+      "description": "Event hooks. _on* names are confirmed in page exports; _before*/_after* names are assumed to also be valid.",
+      "type": "object",
+      "properties": {
+        "_onEnter": {
+          "$ref": "#/$defs/script"
+        },
+        "_onExit": {
+          "$ref": "#/$defs/script"
+        },
+        "_onFocus": {
+          "$ref": "#/$defs/script"
+        },
+        "_onClick": {
+          "$ref": "#/$defs/script"
+        },
+        "_onChange": {
+          "$ref": "#/$defs/script"
+        },
+        "_beforeFocus": {
+          "$ref": "#/$defs/script"
+        },
+        "_afterFocus": {
+          "$ref": "#/$defs/script"
+        },
+        "_beforeExit": {
+          "$ref": "#/$defs/script"
+        },
+        "_afterExit": {
+          "$ref": "#/$defs/script"
+        }
+      }
+    },
+    "baseNode": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "Page",
+            "Content",
+            "Div",
+            "TextInput",
+            "Button",
+            "WebService",
+            "Label",
+            "List",
+            "Checkbox",
+            "Image"
+          ],
+          "description": "Node types confirmed in exports: Page, Content, Div, TextInput, Button, WebService. Label, List, Checkbox, Image are assumed and need confirming."
+        },
+        "zone": {
+          "type": "string",
+          "description": "Layout zone. Seen: 'content'. Header/footer zones likely exist."
+        },
+        "properties": {
+          "type": "object"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/anyNode"
+          }
+        }
+      }
+    },
+    "anyNode": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseNode"
+        }
+      ],
+      "if": {
+        "properties": {
+          "type": {
+            "const": "Page"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/pageNode"
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "type": {
+              "const": "Content"
+            }
+          }
+        },
+        "then": {
+          "$ref": "#/$defs/contentNode"
+        },
+        "else": {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "Div"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/divNode"
+          },
+          "else": {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "TextInput"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/$defs/textInputNode"
+            },
+            "else": {
+              "if": {
+                "properties": {
+                  "type": {
+                    "const": "Button"
+                  }
+                }
+              },
+              "then": {
+                "$ref": "#/$defs/buttonNode"
+              },
+              "else": {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "WebService"
+                    }
+                  }
+                },
+                "then": {
+                  "$ref": "#/$defs/webServiceNode"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pageNode": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "Page"
+        },
+        "properties": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId",
+              "description": "Page/template name, e.g. USER_DIRECTED_PUTAWAY_LOCN. Used by flexi.openTemplate()."
+            },
+            "title": {
+              "$ref": "#/$defs/variableString",
+              "description": "Screen title, format 'Oracle WMS <facility>/<company>-<name>'."
+            },
+            "version": {
+              "description": "Page version. Exported as a string, e.g. \"95\".",
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                }
+              ]
+            },
+            "_onPageEntered": {
+              "$ref": "#/$defs/script"
+            },
+            "_onPageExit": {
+              "$ref": "#/$defs/script"
+            },
+            "_afterPageEntered": {
+              "$ref": "#/$defs/script"
+            },
+            "_afterPageExit": {
+              "$ref": "#/$defs/script"
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/anyNode"
+          }
+        }
+      }
+    },
+    "contentNode": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "Content"
+        },
+        "zone": {
+          "type": "string"
+        }
+      }
+    },
+    "divNode": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "Div"
+        },
+        "properties": {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId"
+            }
+          }
+        }
+      }
+    },
+    "textInputNode": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "TextInput"
+        },
+        "properties": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/commonEvents"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId"
+            },
+            "label": {
+              "type": "string"
+            },
+            "_readOnly": {
+              "$ref": "#/$defs/yesNoBool"
+            },
+            "_hidden": {
+              "$ref": "#/$defs/yesNoBool"
+            },
+            "_required": {
+              "$ref": "#/$defs/yesNoBool"
+            },
+            "_alterCase": {
+              "type": "string",
+              "enum": [
+                "Uppercase",
+                "Lowercase",
+                "None"
+              ]
+            },
+            "_maxLength": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "value": {
+              "$ref": "#/$defs/variableString"
+            }
+          }
+        }
+      }
+    },
+    "buttonNode": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "Button"
+        },
+        "properties": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/commonEvents"
+            }
+          ],
+          "type": "object",
+          "required": [
+            "id",
+            "text"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId"
+            },
+            "text": {
+              "type": "string",
+              "description": "Button caption, e.g. 'Exit App (A)'."
+            },
+            "_onClick": {
+              "$ref": "#/$defs/script"
+            },
+            "_hidden": {
+              "$ref": "#/$defs/yesNoBool"
+            }
+          }
+        }
+      }
+    },
+    "webServiceNode": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseNode"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "WebService"
+        },
+        "properties": {
+          "type": "object",
+          "required": [
+            "id",
+            "_wsurl"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/componentId",
+              "pattern": "^\\S+_WS$"
+            },
+            "_wsurl": {
+              "$ref": "#/$defs/variableString",
+              "description": "e.g. ${LOGFIRE_WEBSERVICE_URL}/wms/lgfapi/v10/entity/..."
+            },
+            "_wstype": {
+              "type": "string",
+              "enum": [
+                "REST",
+                "SOAP"
+              ]
+            },
+            "_operationType": {
+              "type": "string",
+              "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+              ],
+              "description": "HTTP method; GET assumed when absent."
+            },
+            "_contentType": {
+              "type": "string",
+              "examples": [
+                "application/json"
+              ]
+            },
+            "_authType": {
+              "type": "string",
+              "enum": [
+                "Basic",
+                "None",
+                "Bearer",
+                "OAuth"
+              ]
+            },
+            "_userWS": {
+              "$ref": "#/$defs/variableString",
+              "description": "Use a variable such as ${FLEXI_LOG_FIRE_USER}; never a literal."
+            },
+            "_passWS": {
+              "$ref": "#/$defs/variableString",
+              "description": "Use a variable such as ${FLEXI_LOG_FIRE_PASSWORD}; never a literal."
+            },
+            "_request": {
+              "$ref": "#/$defs/variableString",
+              "description": "Query string (GET) or JSON body (POST/PATCH)."
+            }
+          }
+        }
+      }
+    }
+  }
+}
